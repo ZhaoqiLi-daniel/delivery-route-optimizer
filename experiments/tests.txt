@@ -1,0 +1,19 @@
+﻿PASS Normal
+PASS Equal-distance tie
+PASS Depot only
+PASS Antimeridian
+PASS Invalid latitude
+PASS Duplicate ID
+PASS Empty dataset
+PASS Unknown depot
+PASS Malformed value
+PASS Extra CSV field
+PASS Missing file
+PASS Larger dataset
+PASS Oversized dataset
+13/13 passed
+PASS unit square: 4.82843 -> 4; one move, two scans
+PASS menu, invalid selection, save, zero baseline
+PASS invalid mode and export path handling
+PASS two-location round trip
+PASS 100-scan cap on a 1,500-location synthetic route
