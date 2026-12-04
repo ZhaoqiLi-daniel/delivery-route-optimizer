@@ -18,26 +18,30 @@ NN ran faster across all four sizes. Refinement shortened all four tours. The la
 - [batch.csv](batch.csv) contains the 96 archived batch records used for the report means.
 - [runs.csv](runs.csv) and [summary.csv](summary.csv) contain separate single-tour measurements, including visit orders, distances, scan counts and medians.
 
+## Exact optimum (validation)
+
+`exact_check.cpp` solves the 5-, 10- and 20-site inputs exactly with the Held-Karp dynamic program (Θ(2ⁿ·n²) time, Θ(2ⁿ·n) space) and reports how far each heuristic is from the optimum. The archived output is [exact.csv](exact.csv):
+
+| Sites | Optimum (km) | NN gap | NN + 2-opt gap |
+| ---: | ---: | ---: | ---: |
+| 5 | 27.071 | 8.20% | 0.00% |
+| 10 | 35.264 | 20.81% | 0.00% |
+| 20 | 46.519 | 37.23% | 0.00% |
+
+Five- and ten-site optima were also confirmed by enumerating every tour. At 26 sites the table would need about 6.7 GB, so that input is not checked.
+
 ## Reproduce the comparison
 
-Run from the repository root after building the application. The scripts use the archived GIS snapshot and run offline. Keep the new outputs in `build/` to preserve the recorded measurements.
-
-**Windows | Visual Studio x64 Developer Command Prompt**
-
-```bat
-cl /nologo /std:c++17 /EHsc /O2 /W4 experiments\batch.cpp /Fo:build\batch.obj /Fe:build\batch.exe
-build\batch.exe > build\batch.csv
-python experiments\summarize_batches.py build\batch.csv
-python experiments\reproduce.py build\route_optimizer.exe --output-dir build\reproduced
-```
-
-**Linux or macOS | GCC or Clang**
+Build first (`make`, or CMake as in the main README) and run from the repository root. The scripts use the archived GIS snapshot and run offline. Keep new outputs in `build/` so the archived measurements are not overwritten.
 
 ```sh
-g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic experiments/batch.cpp -o build/batch
-./build/batch > build/batch.csv
+build/exact_check > build/exact.csv
+build/batch > build/batch.csv
 python3 experiments/summarize_batches.py build/batch.csv
-python3 experiments/reproduce.py ./build/route_optimizer --output-dir build/reproduced
+python3 experiments/reproduce.py build/route_optimizer --output-dir build/reproduced
+python3 experiments/plot_results.py build/route_optimizer --output-dir build/figures
 ```
 
-Run the summarizer on `experiments/batch.csv` to recover the report means. The reproduction script writes the regenerated inputs and a separate set of single-tour verification results under the selected directory. Changing the hardware or compiler will change the timing measurements.
+`make results` runs the first four commands and `make figures` the last. On Windows with the Visual Studio generator the programs are in `build\Release\` (for example `build\Release\batch.exe > build\batch.csv`).
+
+Run the summarizer on `experiments/batch.csv` to recover the report means. The reproduction script writes the regenerated inputs and a separate set of single-tour verification results under the selected directory. `plot_results.py` draws the route map, runtime and tour-length figures from the program's own output and the archived CSVs (it needs matplotlib). Route lengths and the exact optimum do not depend on the machine; timings change with the hardware and compiler.
