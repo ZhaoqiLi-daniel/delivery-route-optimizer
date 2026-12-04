@@ -1,24 +1,15 @@
 # Tests
 
-Build the application first and run from the repository root.
-
-**Windows | Visual Studio x64 Developer Command Prompt**
-
-```bat
-python tests\run_tests.py build\route_optimizer.exe
-python tests\integration.py build\route_optimizer.exe
-cl /nologo /std:c++17 /EHsc /O2 /W4 tests\square.cpp /Fo:build\square.obj /Fe:build\square.exe
-build\square.exe
-```
-
-**Linux or macOS | GCC or Clang**
+Build first and run from the repository root.
 
 ```sh
-python3 tests/run_tests.py ./build/route_optimizer
-python3 tests/integration.py ./build/route_optimizer
-g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic tests/square.cpp -o build/square
-./build/square
+make test                                              # GCC or Clang
+ctest --test-dir build -C Release --output-on-failure  # after a CMake build
 ```
+
+`make test` runs, in order: `build/unit_tests`, `build/square`, `python3 tests/run_tests.py build/route_optimizer` and `python3 tests/integration.py build/route_optimizer`. Each prints PASS or FAIL per case and exits with a non-zero code on any failure.
+
+`tests/unit_tests.cpp` calls the modules directly (48 checks): ID parsing, the CSV loader and each of its error messages, Haversine distances, matrix symmetry, route validation, the NN tie rule, 2-opt on optimal, tiny, empty and seeded random tours, and the percentage saved. The cases below exercise the compiled program.
 
 | Case | Coverage | Expected result |
 | --- | --- | --- |

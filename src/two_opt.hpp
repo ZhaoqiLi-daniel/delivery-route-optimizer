@@ -1,37 +1,26 @@
+// Best-improvement 2-opt refinement of a closed tour with a fixed depot.
 #pragma once
-#include <cstddef>
+
+#include "route.hpp"
+
 #include <vector>
-#include <utility>
+
+namespace route {
 
 struct SearchStats {
-    int scans = 0;
-    int moves = 0;
+    int scans = 0;  // full passes over all edge pairs
+    int moves = 0;  // improving exchanges applied
 };
 
-// Symmetric distances cancel on reversed internal edges.
-inline SearchStats twoOpt(std::vector<std::size_t>& route, const std::vector<double>& matrix) {
-    const std::size_t n = route.size() - 1;
-    SearchStats stats;
-    while (n >= 4 && stats.scans < 100) {
-        ++stats.scans;
-        double bestGain = 1e-12; // km, numerical tolerance
-        std::size_t left = 0, right = 0;
-        for (std::size_t i = 1; i < n; ++i) {
-            for (std::size_t j = i + 1; j < n; ++j) {
-                if (i == 1 && j == n - 1) continue; // adjacent at depot
-                const auto a = route[i-1], b = route[i], c = route[j], d = route[j+1];
-                const double gain = (matrix[a*n+b] + matrix[c*n+d])
-                                  - (matrix[a*n+c] + matrix[b*n+d]);
-                if (gain > bestGain) {
-                    bestGain = gain;
-                    left = i;
-                    right = j;
-                }
-            }
-        }
-        if (left == 0) break;
-        while (left < right) std::swap(route[left++], route[right--]);
-        ++stats.moves;
-    }
-    return stats;
-}
+// Improves `tour` in place. Each scan evaluates every pair of non-adjacent tour
+// edges (a,b) and (c,d), with gain = D[a,b] + D[c,d] - D[a,c] - D[b,d], and applies
+// the single best exchange by reversing the segment b..c. Positions 0 and n (the
+// depot) never move. Stops after a scan with no gain above kMinGainKm (a 2-opt
+// local optimum) or after kMaxTwoOptScans scans. Tours with fewer than 4 sites
+// have no eligible pair and are returned unchanged with zero scans.
+// Time: a scan checks n(n-3)/2 pairs at O(1) each (the reversed segment keeps its
+// internal edge lengths because D is symmetric) plus an O(n) reversal, so Theta(n^2)
+// per scan and Theta(p * n^2) for p scans, 1 <= p <= kMaxTwoOptScans. Extra space O(1).
+SearchStats twoOpt(Route& tour, const std::vector<double>& matrix);
+
+}  // namespace route
