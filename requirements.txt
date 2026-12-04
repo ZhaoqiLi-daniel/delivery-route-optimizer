@@ -1,0 +1,6 @@
+# Python packages used by this project.
+# The C++ application needs only a C++17 compiler (GCC, Clang or MSVC) and its standard library.
+# tests/*.py, experiments/reproduce.py and experiments/summarize_batches.py use only the
+# Python 3.8+ standard library. The package below is needed only to draw the report figures
+# (experiments/plot_results.py).
+matplotlib>=3.7
