@@ -1,6 +1,6 @@
 # Iteration 3 design notes
 
-These notes expand the Nearest Neighbor pseudocode in Xiaoxing Tong's Iteration 2 proposal. They were recorded before implementing this local prototype.
+These notes expand the Nearest Neighbor pseudocode from the team's Iteration 2 proposal and served as the design for the Iteration 3 prototype.
 
 ## Nearest Neighbor
 
@@ -25,7 +25,7 @@ NEAREST_NEIGHBOR(locations, distance, depot)
 
 Use a 1-D array of doubles for the symmetric distance matrix with index `from * n + to`. Compute each off-diagonal pair once using Haversine. Keep location records, route indices and visit flags in contiguous dynamic arrays. Include an explicit numeric ID tie-break because CSV row order is arbitrary.
 
-Validate the input before building the matrix. Cap the current prototype at 2,000 locations so a valid but oversized CSV cannot trigger an unbounded quadratic allocation. A complete graph with at least a depot always has a tour. For a depot alone, the route has two copies of the depot and zero legs to other stops.
+Validate the input before building the matrix. Cap the input at 2,000 locations so that a very large CSV cannot force a huge n x n matrix allocation (see `kMaxLocations` in `src/config.hpp`). A complete graph with at least a depot always has a tour. For a depot alone, the route has two copies of the depot and zero legs to other stops.
 
 Validate a route independently by checking length, both endpoints and uniqueness across the first `n` positions. Then sum consecutive matrix entries, including the return edge. With constant-time matrix lookup, Nearest Neighbor uses Θ(n²) time for n ≥ 2 and Θ(n) additional space, including the output route. Matrix construction and storage each use Θ(n²).
 
