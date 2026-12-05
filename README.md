@@ -17,7 +17,7 @@ Real data: the first n Boston Public Library branches, depot West End (ID 1). Ru
 | 20 | 63.837 | 46.519 | 27.13% | 46.519 | 0.332 | 1.538 |
 | 26 | 64.774 | 59.283 | 8.48% | not computed | 0.521 | 2.571 |
 
-2-opt shortened every tour and matched the exact optimum at 5, 10 and 20 sites; NN was 8.2%, 20.8% and 37.2% above it. Held-Karp at 26 sites would need about 6.7 GB, so that gap is unknown.
+2-opt shortened every tour and matched the exact optimum at 5, 10 and 20 sites; NN was 8.2%, 20.8% and 37.2% above it. Held-Karp at 26 sites would need about 6.7 GB, so the exact gap there is unknown. Running both methods from each of the 26 branches as the depot found a 58.399 km tour, so the West End 2-opt tour is at least 1.51% above the optimum (`experiments/depots.csv`).
 
 ## Requirements
 
@@ -105,6 +105,7 @@ Run from the repository root after `make` (with CMake, replace `build/` by the f
 | Runtime benchmark (raw batches) | `build/batch > build/batch.csv` | `experiments/batch.csv` |
 | Runtime means in the table | `python experiments/summarize_batches.py build/batch.csv` | means of `experiments/batch.csv` |
 | Data subsets, route checks, single-run timings | `python experiments/reproduce.py build/route_optimizer --output-dir build/reproduced` | `data/boston-*.csv`, `experiments/runs.csv`, `experiments/summary.csv` |
+| Scaling (50 to 1,600 synthetic sites) and depot sensitivity | `python experiments/scaling.py build/route_optimizer --output-dir build` | `experiments/scaling.csv`, `experiments/depots.csv` |
 | Report figures | `python experiments/plot_results.py build/route_optimizer --output-dir build/figures` | — |
 
 `make results` and `make figures` run the same commands. Route lengths, the exact optimum and the data subsets are deterministic; timings change with the hardware and compiler. `experiments/README.md` describes the benchmark protocol.
@@ -159,4 +160,4 @@ Straight-line distances on a sphere ignore roads, bridges and traffic; one vehic
 
 ## AI use
 
-OpenAI Codex assisted with the Iteration 4 code, tests and experiments. Claude Opus 5.5 (Anthropic) assisted with the final version: splitting the program into modules, the unit tests, the Held-Karp check, the figure script, the build files and this documentation. All results in this README were regenerated from this code.
+OpenAI Codex assisted with the Iteration 4 code, tests and experiments. Claude Opus 5.5 (Anthropic) assisted with the final version: splitting the program into modules, the unit tests, the Held-Karp check, the scaling and depot script, the figure script, the build files, this documentation and the draft of the technical report. All results in this README were regenerated from this code.
