@@ -1,7 +1,8 @@
 # GCC or Clang build. Windows/MSVC users: see README (CMake or cl commands).
 #   make          build the application and all test/experiment programs
 #   make test     run every test (C++ unit tests, unit square, CLI and integration)
-#   make results  regenerate the exact-optimum check and the timing benchmark in build/
+#   make results  regenerate the exact check, timing benchmark, route checks and
+#                 scaling/depot studies in build/
 #   make figures  draw the report figures into build/figures (needs matplotlib)
 #   make clean    remove build/
 CXX      ?= g++
@@ -51,6 +52,7 @@ results: all
 	./$(BUILD)/batch > $(BUILD)/batch.csv
 	$(PYTHON) experiments/summarize_batches.py $(BUILD)/batch.csv
 	$(PYTHON) experiments/reproduce.py $(APP) --output-dir $(BUILD)/reproduced
+	$(PYTHON) experiments/scaling.py $(APP) --output-dir $(BUILD)
 
 figures: all
 	$(PYTHON) experiments/plot_results.py $(APP) --output-dir $(BUILD)/figures
